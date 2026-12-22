@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kalender Cuti (View-Only)</title>
+<meta name="claude:search" content="Kalender cuti karyawan. Tambahkan anggota tim, catat cuti tahunan, sakit dan lainnya, lalu lihat sisa cuti dan siapa yang sedang cuti hari ini. Tampilannya seperti dasbor HR dengan bar sisa cuti, kalender bulanan dan riwayat cuti. Juga dikenal sebagai aplikasi jadwal cuti.">
+<style>
+:root{--bg:#f6f7f9;--surface:#fff;--ink:#1c2433;--muted:#5d6678;--line:#dde1e8;--accent:#0f766e;--accent-ink:#fff;--annual:#2f6fb0;--sick:#c8553d;--other:#b7791f;--danger:#b42318;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161d;--surface:#1b212b;--ink:#e8ecf2;--muted:#9aa4b5;--line:#2c3441;--accent:#2dd4bf;--accent-ink:#06201d;--annual:#6ea8e6;--sick:#f08a73;--other:#e3b04b;--danger:#f97066}}
+:root[data-theme="dark"]{--bg:#12161d;--surface:#1b212b;--ink:#e8ecf2;--muted:#9aa4b5;--line:#2c3441;--accent:#2dd4bf;--accent-ink:#06201d;--annual:#6ea8e6;--sick:#f08a73;--other:#e3b04b;--danger:#f97066}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.9rem;margin:0 0 4px;letter-spacing:-.02em}
+h2{font-size:1.1rem;margin:32px 0 12px}
+.sub{color:var(--muted);margin:0 0 20px}
+.out{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:12px 16px;margin-bottom:8px}
+.out b{display:block}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px}
+.emp{padding:14px 0;border-bottom:1px solid var(--line)}
+.emp:last-child{border-bottom:0}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.name{font-weight:600}
+.meta{color:var(--muted);font-size:.9rem}
+.bar{height:8px;background:var(--line);border-radius:4px;margin:8px 0 4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--annual);border-radius:4px}
+.bar i.over{background:var(--danger)}
+form{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+form .full{grid-column:1/-1}
+label{display:grid;gap:4px;font-size:.9rem;color:var(--muted)}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-width:0;width:100%}
+textarea{min-height:110px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:9px 14px}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+button.link{border:0;background:none;color:var(--muted);padding:2px 6px;font-size:.9rem}
+button.link:hover{color:var(--danger)}
+.tag{display:inline-block;font-size:.8rem;font-weight:600;padding:1px 8px;border-radius:10px;border:1px solid currentColor}
+.t-Annual{color:var(--annual)}.t-Sick{color:var(--sick)}.t-Other{color:var(--other)}
+.item{padding:12px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.empty{color:var(--muted);margin:0}
+.err{color:var(--danger);font-size:.9rem;grid-column:1/-1;margin:0;min-height:1.2em}
+.rt{border-collapse:collapse;font-size:.85rem;width:100%}.rt th,.rt td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:center}.rt th:first-child,.rt td:first-child{text-align:left;white-space:nowrap}.rt th{color:var(--muted);font-weight:600}.c-A{color:var(--annual);font-weight:700}.c-B{color:var(--sick);font-weight:700}.c-C{color:var(--other);font-weight:700}.c-D{color:var(--accent);font-weight:700}.c-T{color:var(--muted);font-weight:700}.c-x{color:var(--muted)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.cw{text-align:center;font-size:.8rem;color:var(--muted)}.cd{min-height:44px;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:6px}.cd i,.lg i{font-style:normal;font-size:.75rem;font-weight:700;background:var(--accent);color:var(--accent-ink);border-radius:9px;padding:0 6px;border:1.5px solid var(--accent)}.cd i.past,.lg i.past{background:var(--line);color:var(--muted);border-color:var(--line)}.cd i.next,.lg i.next{background:transparent;color:var(--accent);border-color:var(--accent)}.lg{display:inline-flex;align-items:center;gap:6px;margin-right:14px}.cd.tdy{border:2px solid var(--accent)}.cd.sel{background:var(--surface);outline:2px solid var(--ink)}.calout{margin-top:12px}.calout div{padding:2px 0}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}.tc{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg)}.tc .bar{margin:6px 0 4px}details.set{margin-top:8px}details.set summary{cursor:pointer;font-size:.85rem;color:var(--muted)}details.set label{margin-top:6px}details.sec{margin-top:32px}details.sec>summary{cursor:pointer;font-size:1.1rem;font-weight:700;margin-bottom:12px}.rg{display:grid;grid-template-columns:repeat(5,minmax(120px,1fr));gap:12px;overflow-x:auto;font-size:.9rem}.rh{font-weight:700;border-bottom:2px solid currentColor;margin-bottom:4px;padding-bottom:2px}.rg>div>div:not(.rh){padding:2px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}.chip{padding:4px 10px;border-radius:14px;font-size:.85rem}.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.gh{font-weight:700;margin:14px 0 6px}.tc[data-card]{cursor:pointer}.tc.open{grid-column:1/-1}.lv{margin-top:8px;border-top:1px solid var(--line);padding-top:6px;cursor:default}.lvi{padding:3px 0}
+.st-on{--c:#2e9d5b}.st-soon{--c:#d49a18}.st-out{--c:#d4402f}.st-hi{--c:#1d9bb5}.st-mid{--c:#4f6ff0}.st-low{--c:#e0701f}.st-na{--c:#8791a3}
+.tc[class*="st-"],.lgd{border-left:5px solid var(--c);background:var(--bg);background:color-mix(in srgb,var(--c) 12%,var(--bg))}
+.lgd{display:inline-block;padding:2px 10px;margin:0 6px 6px 0;border-radius:6px;font-size:.8rem}
+.tc .bar i{background:var(--c,var(--annual))}.tc .bar i.over{background:var(--danger)}
+.stb{font-size:.8rem;font-weight:700;margin-top:4px}
+button.lgd{color:var(--ink);cursor:pointer;font-family:inherit}.lgd.on{outline:2px solid var(--ink)}
+body.view [data-edit],body.view [data-del],body.view [data-rm],body.view details.set,body.view #leaveSec,body.view #impSec,body.view #empForm,body.view [data-seed],body.view [data-unhide],body.view [data-ready]{display:none!important}.stb::before{content:"";display:inline-block;width:.6em;height:.6em;border-radius:50%;background:var(--c);margin-right:6px}
+@media (max-width:520px){form{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+</style>
+</head>
+<body>
+<script>
+/* Tempel tautan CSV dari Google Sheets (File > Share > Publish to web > CSV) di antara tanda kutip. Biarkan kosong untuk memakai data bawaan. */
+var DATA_URL="";
+</script>
+<script type="application/json" id="snap">{"at": "2026-12-15T01:08:36.405Z", "emps": [{"id": "2024001", "name": "Razali", "group": "Leader", "nik": "2024001", "allow": 12}, {"id": "2024002", "name": "Marlon Harianja", "group": "Leader", "nik": "2024002", "allow": 12}, {"id": "2024003", "name": "Riyon Arianto", "group": "Alfa", "nik": "2024003", "allow": 12}, {"id": "2024004", "name": "Muchlis Ramadhan", "group": "Bravo", "nik": "2024004", "allow": 12}, {"id": "2024005", "name": "Ahmad Rozali", "group": "Charlie", "nik": "2024005", "allow": 12}, {"id": "2024006", "name": "Suwalip", "group": "Delta", "nik": "2024006", "allow": 12}, {"id": "2024007", "name": "Marzilian", "group": "Delta", "nik": "2024007", "allow": 12}, {"id": "2024008", "name": "Lidesman Laia", "group": "Train", "nik": "2024008", "allow": 12}, {"id": "2024009", "name": "Zul Rahman", "group": "Charlie", "nik": "2024009", "allow": 12}, {"id": "2024010", "name": "Firdaus Usman", "group": "Charlie", "nik": "2024010", "allow": 12}, {"id": "2024011", "name": "Syaiful Mujab", "group": "Bravo", "nik": "2024011", "allow": 12}, {"id": "2024012", "name": "Usman Mauludin", "group": "Bravo", "nik": "2024012", "allow": 12}, {"id": "2024013", "name": "Sandy Sriwijaya Putra", "group": "Alfa", "nik": "2024013", "allow": 12}, {"id": "2024014", "name": "Achmad Sapari", "group": "Delta", "nik": "2024014", "allow": 12}, {"id": "2024015", "name": "Usman", "group": "Alfa", "nik": "2024015", "allow": 12}, {"id": "2024016", "name": "Karimuddin Hutasuhut", "group": "Bravo", "nik": "2024016", "allow": 12}, {"id": "2024017", "name": "Rivaldi Aldianto", "group": "Delta", "nik": "2024017", "allow": 12}, {"id": "2024018", "name": "Firdaus", "group": "Charlie", "nik": "2024018", "allow": 12}, {"id": "2024019", "name": "Lusius Beda Nama", "group": "Alfa", "nik": "2024019", "allow": 12}, {"id": "2024020", "name": "Kemas Yahya Mhd", "group": "Alfa", "nik": "2024020", "allow": 12}, {"id": "2024021", "name": "Heriyanto", "group": "Train", "nik": "2024021", "allow": 12}, {"id": "2024022", "name": "Muklis C.", "group": "Charlie", "nik": "2024022", "allow": 12}, {"id": "2024023", "name": "Anriestito Verdwiansyah", "group": "Charlie", "nik": "2024023", "allow": 12}, {"id": "2024024", "name": "Juan Mardely Harianja", "group": "Bravo", "nik": "2024024", "allow": 12}, {"id": "2024025", "name": "Heri Yanto", "group": "Delta", "nik": "2024025", "allow": 12}, {"id": "2024026", "name": "Satriyo Hutabarat", "group": "Bravo", "nik": "2024026", "allow": 12}, {"id": "2024027", "name": "Aksyai Afrian", "group": "Bravo", "nik": "2024027", "allow": 12}, {"id": "2024028", "name": "Muklis", "group": "Delta", "nik": "2024028", "allow": 12}, {"id": "2024029", "name": "M Sabri", "group": "Alfa", "nik": "2024029", "allow": 12}, {"id": "2024030", "name": "Ilham Alimudin", "group": "Alfa", "nik": "2024030", "allow": 12}, {"id": "2026001", "name": "Ruli Handi Sutoyo", "group": "Delta", "nik": "2026001", "allow": 12}, {"id": "2026002", "name": "Ariansyah Saputra", "group": "Charlie", "nik": "2026002", "allow": 12}, {"id": "2025031", "name": "Anriestika Vionadifta", "group": "Resepsionis", "nik": "2025031", "allow": 12}, {"id": "2026003", "name": "Rahman Saleh", "group": "Parkir", "nik": "2026003", "allow": 12}, {"id": "2026004", "name": "Aria Sasongko", "group": "Parkir", "nik": "2026004", "allow": 12}, {"id": "2026005", "name": "Dayoko", "group": "Parkir", "nik": "2026005", "allow": 12}, {"id": "2026006", "name": "Heru Widodo", "group": "Parkir", "nik": "2026006", "allow": 12}], "leaves": [{"id": "l0", "empId": "2024024", "type": "Annual", "start": "2026-01-01", "end": "2026-01-05", "days": 12, "note": "Dimulai pada 2025"}, {"id": "l1", "empId": "2024008", "type": "Annual", "start": "2026-01-12", "end": "2026-01-16", "days": 4, "note": "", "link": "https://drive.google.com/file/d/1IgaN8d39GQ51qlMkFhT4N8Q-TpuZtjBN/view?usp=drive_link"}, {"id": "l2", "empId": "2024015", "type": "Annual", "start": "2026-01-15", "end": "2026-01-19", "days": 4, "note": "", "link": "https://drive.google.com/file/d/1uujbb5yHhE9Hm0XY7P8LSE8sM8sQLPd_/view?usp=drive_link"}, {"id": "l3", "empId": "2024009", "type": "Annual", "start": "2026-01-18", "end": "2026-01-18", "days": 1, "note": ""}, {"id": "l4", "empId": "2024006", "type": "Annual", "start": "2026-01-23", "end": "2026-01-27", "days": 4, "note": "", "link": "https://drive.google.com/file/d/1N8xQ-G0Gq-LkcZLlQNbWWy2-xTg7ltj4/view?usp=drive_link"}, {"id": "l5", "empId": "2024022", "type": "Annual", "start": "2026-01-27", "end": "2026-01-31", "days": 4, "note": "", "link": "https://drive.google.com/file/d/1CqedSYJKUpGP4bNJw3FEJ4QQnogPfE8B/view?usp=drive_link"}, {"id": "l6", "empId": "2024028", "type": "Annual", "start": "2026-02-12", "end": "2026-02-22", "days": 9, "note": "", "link": "https://drive.google.com/file/d/1MiLg_lOSAnlckKj_Sa4zEYP55rbsY_rn/view?usp=drive_link"}, {"id": "l7", "empId": "2024025", "type": "Annual", "start": "2026-02-13", "end": "2026-02-17", "days": 4, "note": "", "link": "https://drive.google.com/file/d/1_EO4VM-25cYSqUEYz2tN_BjEjP6aOZsI/view?usp=drive_link"}, {"id": "l8", "empId": "2024029", "type": "Annual", "start": "2026-02-27", "end": "2026-03-08", "days": 8, "note": "", "link": "https://drive.google.com/file/d/1N4yyN6AnhJW3w4ACdyruQIg0iN6SOa0a/view?usp=drive_link"}, {"id": "l9", "empId": "2024022", "type": "Annual", "start": "2026-03-07", "end": "2026-03-11", "days": 4, "note": "", "link": "https://drive.google.com/file/d/1MqfOKAcCLLVlmYqH5kCRS_J8oYfSRdxL/view?usp=drive_link"}, {"id": "l10", "empId": "2024009", "type": "Annual", "start": "2026-03-10", "end": "2026-03-10", "days": 1, "note": ""}, {"id": "l11", "empId": "2024014", "type": "Annual", "start": "2026-03-13", "end": "2026-03-17", "days": 4, "note": "", "link": "https://drive.google.com/file/d/1I6VQTyiSciw7mnmWJ-GnlTAjpQ6xgiaT/view?usp=drive_link"}, {"id": "l12", "empId": "2024012", "type": "Annual", "start": "2026-03-16", "end": "2026-03-20", "days": 4, "note": "", "link": "https://drive.google.com/file/d/1B6-gMDy_BgsatsZwEm1HPDbvdZEv_t9X/view?usp=drive_link"}, {"id": "l13", "empId": "2024017", "type": "Annual", "start": "2026-03-15", "end": "2026-03-30", "days": 12, "note": "", "link": "https://drive.google.com/file/d/1cfr8zM6rS_tqMxpOKsb67iHioMgSS_hM/view?usp=drive_link"}, {"id": "l14", "empId": "2024010", "type": "Annual", "start": "2026-03-19", "end": "2026-03-23", "days": 4, "note": "", "link": "https://drive.google.com/file/d/10gSZACQJ0hP0BD8SUbpGqCshRVIKvGXa/view?usp=drive_link"}, {"id": "l15", "empId": "2024004", "type": "Annual", "start": "2026-03-19", "end": "2026-03-23", "days": 4, "note": "", "link": "https://drive.google.com/file/d/1JbcjWCeA3RqFMr11iUOU5QoR_0vz_XDY/view?usp=drive_link"}, {"id": "l16", "empId": "2026003", "type": "Annual", "start": "2026-03-23", "end": "2026-03-23", "days": 1, "note": ""}, {"id": "l17", "empId": "2026004", "type": "Annual", "start": "2026-03-23", "end": "2026-03-23", "days": 1, "note": ""}, {"id": "l18", "empId": "2026005", "type": "Annual", "start": "2026-03-23", "end": "2026-03-23", "days": 1, "note": ""}, {"id": "l19", "empId": "2024001", "type": "Annual", "start": "2026-03-25", "end": "2026-03-29", "days": 4, "note": ""}, {"id": "l20", "empId": "2024008", "type": "Annual", "start": "2026-03-25", "end": "2026-03-29", "days": 4, "note": "", "link": "https://drive.google.com/file/d/1M0NC3aZfgKZMJsyN3qdTI19cz05Hi7tv/view?usp=drive_link"}, {"id": "l21", "empId": "2024003", "type": "Annual", "start": "2026-03-26", "end": "2026-03-30", "days": 4, "note": "", "link": "https://drive.google.com/file/d/1F-Whhz9E-m-PjWvnzLNd4WCzqTKEp0xL/view?usp=drive_link"}, {"id": "l22", "empId": "2024019", "type": "Annual", "start": "2026-04-01", "end": "2026-04-07", "days": 6, "note": "", "link": "https://drive.google.com/file/d/19bS5muuwpLE35gw_rWZVaWebnKnqqvwL/view?usp=drive_link"}, {"id": "l23", "empId": "2024008", "type": "Annual", "start": "2026-04-06", "end": "2026-04-10", "days": 4, "note": "", "link": "https://drive.google.com/file/d/13xlDSjQjOsQT876cj0Ksp5fDBOg3II_G/view?usp=drive_link"}, {"id": "l24", "empId": "2026003", "type": "Annual", "start": "2026-04-13", "end": "2026-04-15", "days": 3, "note": "", "link": "https://drive.google.com/file/d/1mm_frolYOB_EQnikqH493TlY_dEJ7oco/view?usp=drive_link"}, {"id": "l25", "empId": "2024021", "type": "Annual", "start": "2026-04-14", "end": "2026-04-21", "days": 6, "note": "", "link": "https://drive.google.com/file/d/1GfmoTwInCg6vWJkvarWl401cBaXc3ffw/view?usp=drive_link"}, {"id": "l26", "empId": "2024018", "type": "Annual", "start": "2026-04-15", "end": "2026-04-29", "days": 12, "note": "", "link": "https://drive.google.com/file/d/1pVuG5pNy99ekGnKDJtrEuIcxjhG-TQug/view?usp=drive_link"}, {"id": "l27", "empId": "2024005", "type": "Annual", "start": "2026-04-27", "end": "2026-05-01", "days": 4, "note": "", "link": "https://drive.google.com/file/d/1ey9dbfZGlDj08sWSZvznsp8YRvKwnNHS/view?usp=drive_link"}, {"id": "l28", "empId": "2024003", "type": "Annual", "start": "2026-05-10", "end": "2026-05-10", "days": 1, "note": "", "link": "https://drive.google.com/file/d/1C4Cg3aiBA4FOPKeUx8yMRQj8Wh28DbwJ/view?usp=drive_link"}, {"id": "l29", "empId": "2024006", "type": "Annual", "start": "2026-05-11", "end": "2026-05-15", "days": 4, "note": "", "link": "https://drive.google.com/file/d/1Cbni9niWYswTiTUE8lu_RfdiaFjnSfsI/view?usp=drive_link"}, {"id": "l30", "empId": "2024011", "type": "Annual", "start": "2026-05-14", "end": "2026-05-18", "days": 4, "note": "", "link": "https://drive.google.com/file/d/11oX4fEru3YCqLBTu36nw6HqvS23Q90ZZ/view?usp=drive_link"}, {"id": "l31", "empId": "2024026", "type": "Annual", "start": "2026-05-20", "end": "2026-05-24", "days": 4, "note": "", "link": "https://drive.google.com/file/d/1tnOe0axEjlyMmxtZa_Gppm_mpNTgwHsK/view?usp=drive_link"}, {"id": "l32", "empId": "2024023", "type": "Annual", "start": "2026-05-25", "end": "2026-05-31", "days": 6, "note": "", "link": "https://drive.google.com/file/d/15EgMkPHizkCqoDS8Sn2LUZoyovPbSdRY/view?usp=drive_link"}, {"id": "l33", "empId": "2025031", "type": "Annual", "start": "2026-05-25", "end": "2026-06-02", "days": 4, "note": "", "link": "https://drive.google.com/file/d/1gR8itf7uOrHXbxb6uqKxRrmH_igOgc5f/view?usp=drive_link"}, {"id": "l34", "empId": "2024020", "type": "Annual", "start": "2026-05-28", "end": "2026-05-28", "days": 1, "note": "", "link": "https://drive.google.com/file/d/1fczUtrZHRVDMCw9mvTYZshr5ku4R3KYv/view?usp=drive_link"}, {"id": "l35", "empId": "2024003", "type": "Annual", "start": "2026-05-30", "end": "2026-06-03", "days": 4, "note": "", "link": "https://drive.google.com/file/d/1kOXGyWAG9rSTl-wDK8y-bslXRKe6b8qq/view?usp=drive_link"}, {"id": "l36", "empId": "2024020", "type": "Annual", "start": "2026-06-05", "end": "2026-06-07", "days": 3, "note": "", "link": "https://drive.google.com/file/d/1Bjwbcox4B7CXayq7rfb1_6EZ-PgyL-I0/view?usp=drive_link"}, {"id": "l37", "empId": "2024003", "type": "Annual", "start": "2026-06-09", "end": "2026-06-11", "days": 3, "note": "", "link": "https://drive.google.com/file/d/1Kr086-GeJJQ9BBGB0JwmEtX3rqsLmnPG/view?usp=drive_link"}, {"id": "l38", "empId": "2024001", "type": "Annual", "start": "2026-06-13", "end": "2026-06-13", "days": 1, "note": ""}, {"id": "l39", "empId": "2024016", "type": "Annual", "start": "2026-06-15", "end": "2026-06-21", "days": 6, "note": "", "link": "https://drive.google.com/file/d/1Nk-x-Lw1Wut0bksuJizh7-WimL48bqZQ/view?usp=drive_link"}, {"id": "l40", "empId": "2024010", "type": "Annual", "start": "2026-06-20", "end": "2026-06-24", "days": 4, "note": "", "link": "https://drive.google.com/file/d/1985sJGP0wJsDZD1yIbDfza4CfJcb4nnV/view?usp=drive_link"}, {"id": "l41", "empId": "2024004", "type": "Annual", "start": "2026-06-28", "end": "2026-07-02", "days": 4, "note": "", "link": "https://drive.google.com/file/d/1dcjGRK-mNuqXn-2ZfwANeli7ttK4ku5a/view?usp=drive_link"}, {"id": "l42", "empId": "2024029", "type": "Annual", "start": "2026-07-05", "end": "2026-07-09", "days": 4, "note": "", "link": "https://drive.google.com/file/d/1RE9P-FR2C4zYNGnF1COx-HnvBCLXli0L/view?usp=drive_link"}, {"id": "l43", "empId": "2024007", "type": "Annual", "start": "2026-07-08", "end": "2026-07-12", "days": 4, "note": "", "link": "https://drive.google.com/file/d/1hZ2dyj8q2V8dpbrw5GvIumnutGFEdtEd/view?usp=drive_link"}, {"id": "l44", "empId": "2024027", "type": "Annual", "start": "2026-07-13", "end": "2026-07-19", "days": 6, "note": "", "link": "https://drive.google.com/file/d/1CnEA_d6ZTbTEZQ7ZKeGzwTDD9YmMCVCo/view?usp=drive_link"}, {"id": "l45", "empId": "2026005", "type": "Annual", "start": "2026-07-13", "end": "2026-07-18", "days": 6, "note": "", "link": "https://drive.google.com/file/d/1fNLzyANKUmeQsCzed_aSREg9BVy3m-QW/view?usp=drive_link"}, {"id": "l46", "empId": "2024009", "type": "Annual", "start": "2026-07-14", "end": "2026-07-14", "days": 1, "note": "", "link": "https://drive.google.com/file/d/1wo02GCjyLXh08I8hSkxspseWSSHLpnZc/view?usp=sharing"}, {"id": "l47", "empId": "2024009", "type": "Annual", "start": "2026-07-16", "end": "2026-07-17", "days": 2, "note": "", "link": "https://drive.google.com/file/d/1wo02GCjyLXh08I8hSkxspseWSSHLpnZc/view?usp=sharing"}, {"id": "l48", "empId": "2024016", "type": "Annual", "start": "2026-07-21", "end": "2026-07-27", "days": 6, "note": "", "link": "https://drive.google.com/file/d/1_3dgLNL3dBkkJrsW8EuXIV0lTV-7OKas/view?usp=drive_link"}, {"id": "l49", "empId": "2024009", "type": "Annual", "start": "2026-07-27", "end": "2026-07-31", "days": 5, "note": "", "link": "https://drive.google.com/file/d/1wo02GCjyLXh08I8hSkxspseWSSHLpnZc/view?usp=sharing"}, {"id": "l50", "empId": "2026004", "type": "Annual", "start": "2026-07-27", "end": "2026-07-29", "days": 3, "note": "", "link": "https://drive.google.com/file/d/1Uy-ah8npTkivuoSmJxrYYHWsI9gnf08a/view?usp=drive_link"}, {"id": "l51", "empId": "2024015", "type": "Annual", "start": "2026-07-28", "end": "2026-08-06", "days": 8, "note": "", "link": "https://drive.google.com/file/d/1nfG2SlZDHQKxB4S3X_gFtz4He9i7Wdjz/view?usp=drive_link"}, {"id": "l52", "empId": "2024030", "type": "Annual", "start": "2026-08-08", "end": "2026-08-12", "days": 4, "note": "", "link": "https://drive.google.com/file/d/1Ba_AyoVYQutvYlhC_t0UWwpptrQCDkTw/view?usp=drive_link"}, {"id": "l53", "empId": "2024014", "type": "Annual", "start": "2026-08-14", "end": "2026-08-19", "days": 5, "note": "", "link": "https://drive.google.com/file/d/1Av99i1ABm2qaAQP3Ad5ZJiJ0uRB9ZsR2/view?usp=drive_link"}, {"id": "l54", "empId": "2024011", "type": "Annual", "start": "2026-08-20", "end": "2026-08-22", "days": 3, "note": "", "link": "https://drive.google.com/file/d/1_bjNpn0eNkYp7dGk3YXVJOJ8fljU7wMs/view?usp=drive_link"}, {"id": "l55", "empId": "2024013", "type": "Annual", "start": "2026-08-24", "end": "2026-08-29", "days": 5, "note": "", "link": "https://drive.google.com/file/d/1nQjHWK9t3lUCImzzUWRonTa2e_hBYt0G/view?usp=drive_link"}, {"id": "l56", "empId": "2024005", "type": "Annual", "start": "2026-09-03", "end": "2026-09-08", "days": 5, "note": "", "link": "https://drive.google.com/file/d/1TFxznUosDTyUqmeAl3j_LXry-Cw0mMnA/view?usp=drive_link"}, {"id": "l57", "empId": "2024007", "type": "Annual", "start": "2026-09-05", "end": "2026-09-10", "days": 5, "note": "", "link": "https://drive.google.com/file/d/1ncGt2CqVweJi-izwjbUAiC9SrlfYdhKj/view?usp=drive_link"}, {"id": "l58", "empId": "2024001", "type": "Annual", "start": "2026-09-11", "end": "2026-09-11", "days": 1, "note": ""}, {"id": "l59", "empId": "2024010", "type": "Annual", "start": "2026-09-12", "end": "2026-09-16", "days": 4, "note": "", "link": "https://drive.google.com/file/d/1mM-GVK4509LaP2_BcpMo5bsToqFlHS1I/view?usp=drive_link"}, {"id": "l60", "empId": "2024030", "type": "Annual", "start": "2026-09-14", "end": "2026-09-15", "days": 2, "note": ""}, {"id": "l61", "empId": "2024021", "type": "Annual", "start": "2026-09-17", "end": "2026-09-19", "days": 3, "note": "", "link": "https://drive.google.com/file/d/1gnOo34eEnr1VRQfXTPtSvEwLVPmMUt4v/view?usp=drive_link"}, {"id": "l62", "empId": "2024001", "type": "Annual", "start": "2026-09-19", "end": "2026-09-19", "days": 1, "note": ""}, {"id": "l63", "empId": "2024012", "type": "Annual", "start": "2026-09-19", "end": "2026-09-28", "days": 8, "note": "", "link": "https://drive.google.com/file/d/1_NyRrgMR57YwFcUinWRl_X64HqXoZjz2/view?usp=drive_link"}, {"id": "l64", "empId": "2025031", "type": "Annual", "start": "2026-09-24", "end": "2026-09-25", "days": 2, "note": "", "link": "https://drive.google.com/file/d/15FzPv0v1CMuejnPEGsJORB3ShxEflDwk/view?usp=drive_link"}, {"id": "l65", "empId": "2024001", "type": "Annual", "start": "2026-09-27", "end": "2026-09-27", "days": 1, "note": ""}, {"id": "l66", "empId": "2024019", "type": "Annual", "start": "2026-09-29", "end": "2026-10-01", "days": 3, "note": "", "link": "https://drive.google.com/file/d/1o6q1BgZuDO8Ensby5gupwryDnFYJH7SL/view?usp=drive_link"}, {"id": "l67", "empId": "2024006", "type": "Annual", "start": "2026-10-03", "end": "2026-10-03", "days": 1, "note": ""}, {"id": "l68", "empId": "2024011", "type": "Annual", "start": "2026-10-08", "end": "2026-10-13", "days": 5, "note": "", "link": "https://drive.google.com/file/d/1Lp2IJpaLrtfJu9BICCfpw1q6bVUW52Q6/view?usp=drive_link"}, {"id": "l69", "empId": "2024027", "type": "Annual", "start": "2026-10-14", "end": "2026-10-17", "days": 3, "note": "", "link": "https://drive.google.com/file/d/1HDpIxPlIPUMAD67GXxiMREjByl4L_knG/view?usp=drive_link"}, {"id": "l70", "empId": "2024006", "type": "Annual", "start": "2026-10-18", "end": "2026-10-20", "days": 3, "note": "", "link": "https://drive.google.com/file/d/1ajO9tPL-RmbWkHTpC-5qaXB9ZCtRP4cv/view?usp=drive_link"}, {"id": "l71", "empId": "2024021", "type": "Annual", "start": "2026-10-19", "end": "2026-10-21", "days": 3, "note": "", "link": "https://drive.google.com/file/d/1vup6hBVtt93zEJ66FtCyUaPZ-4hBAVlq/view?usp=drive_link"}, {"id": "l72", "empId": "2026004", "type": "Annual", "start": "2026-10-19", "end": "2026-10-27", "days": 8, "note": "", "link": "https://drive.google.com/file/d/1tzy5DiLmtC9JbGx2W1tspxopx5hz4day/view?usp=drive_link"}, {"id": "l73", "empId": "2024005", "type": "Annual", "start": "2026-10-29", "end": "2026-10-30", "days": 2, "note": "", "link": "https://drive.google.com/file/d/1ixrCqMCfEHg5rMQL1bQGmFXK7UUCDrUw/view?usp=drive_link"}, {"id": "l74", "empId": "2024013", "type": "Annual", "start": "2026-11-01", "end": "2026-11-01", "days": 1, "note": ""}, {"id": "l75", "empId": "2024023", "type": "Annual", "start": "2026-11-01", "end": "2026-11-02", "days": 2, "note": "", "link": "https://drive.google.com/file/d/1AKMFCVJcVmxxFUDgySmxc9cZuWi6sZqg/view?usp=drive_link"}, {"id": "l76", "empId": "2024030", "type": "Annual", "start": "2026-11-06", "end": "2026-11-10", "days": 4, "note": "", "link": "https://drive.google.com/file/d/1LtGlplAVkuBM4r4hvfXdDNjoquakX4HF/view?usp=drive_link"}, {"id": "l77", "empId": "2024025", "type": "Annual", "start": "2026-11-07", "end": "2026-11-09", "days": 3, "note": "", "link": "https://drive.google.com/file/d/1jzmoKkY7tpBLqFhZU03C6WrZfcjVBvRx/view?usp=drive_link"}, {"id": "l78", "empId": "2024001", "type": "Annual", "start": "2026-11-08", "end": "2026-11-09", "days": 2, "note": ""}, {"id": "l79", "empId": "2024026", "type": "Annual", "start": "2026-11-10", "end": "2026-11-19", "days": 8, "note": "", "link": "https://drive.google.com/file/d/1azTIm8ME4MBlA5V00nDYx7OVKx_N5QkN/view?usp=drive_link"}, {"id": "l80", "empId": "2026003", "type": "Annual", "start": "2026-11-12", "end": "2026-11-14", "days": 3, "note": "", "link": "https://drive.google.com/file/d/1um-Ghgdh-CnQrXUI_qFI4XCG1BMcYfk7/view?usp=drive_link"}, {"id": "l81", "empId": "2024028", "type": "Annual", "start": "2026-11-15", "end": "2026-11-17", "days": 3, "note": "", "link": "https://drive.google.com/file/d/1KlgsIO1mPC24F1qwsnUNf0h3wG_ZvlvL/view?usp=drive_link"}, {"id": "l82", "empId": "2026005", "type": "Annual", "start": "2026-11-16", "end": "2026-11-18", "days": 3, "note": "", "link": "https://drive.google.com/file/d/15_dSDswFThJzH52S8XXSPo_wTMWNp0jq/view?usp=drive_link"}, {"id": "l83", "empId": "2024014", "type": "Annual", "start": "2026-11-21", "end": "2026-11-21", "days": 1, "note": ""}, {"id": "l84", "empId": "2024004", "type": "Annual", "start": "2026-11-22", "end": "2026-11-24", "days": 3, "note": "", "link": "https://drive.google.com/file/d/1ipWH7MQr23D-Wj_0ndshvE4U1w2mYWel/view?usp=drive_link"}, {"id": "l85", "empId": "2025031", "type": "Annual", "start": "2026-11-23", "end": "2026-11-30", "days": 6, "note": "", "link": "https://drive.google.com/file/d/1zRCVYYmr3nxqm_Sp536JkSSzp1KPe4L1/view?usp=drive_link"}, {"id": "l86", "empId": "2024020", "type": "Annual", "start": "2026-11-25", "end": "2026-12-04", "days": 8, "note": "", "link": "https://drive.google.com/file/d/1ISMYo4ozSBtuM2yG2eK4ipwU_Lrusaci/view?usp=drive_link"}, {"id": "l87", "empId": "2024027", "type": "Annual", "start": "2026-11-28", "end": "2026-11-28", "days": 1, "note": ""}, {"id": "l88", "empId": "2024014", "type": "Annual", "start": "2026-11-28", "end": "2026-11-28", "days": 1, "note": ""}, {"id": "l89", "empId": "2024025", "type": "Annual", "start": "2026-11-29", "end": "2026-11-29", "days": 1, "note": ""}, {"id": "l90", "empId": "2026005", "type": "Annual", "start": "2026-11-30", "end": "2026-12-01", "days": 2, "note": "", "link": "https://drive.google.com/file/d/1ubE73paQSP-iDEVLfW0IvIEKpjDEH7Kk/view?usp=drive_link"}, {"id": "l91", "empId": "2024004", "type": "Annual", "start": "2026-12-04", "end": "2026-12-04", "days": 1, "note": ""}, {"id": "l92", "empId": "2024007", "type": "Annual", "start": "2026-12-05", "end": "2026-12-06", "days": 2, "note": "", "link": "https://drive.google.com/file/d/1J6M9luJHmv9rv_y0ONWG3v96X9zxEMa2/view?usp=drive_link"}, {"id": "l93", "empId": "2024013", "type": "Annual", "start": "2026-12-06", "end": "2026-12-12", "days": 6, "note": "", "link": "https://drive.google.com/file/d/1A1IxFbLDHlDTkX2EwunQ2_t2NGSVIRcc/view?usp=drive_link"}, {"id": "l94", "empId": "2026003", "type": "Annual", "start": "2026-12-10", "end": "2026-12-11", "days": 2, "note": "", "link": "https://drive.google.com/file/d/1RFBp85kln-8Epow-zmmDrrdIn-DsJX1n/view?usp=drive_link"}, {"id": "l95", "empId": "2024014", "type": "Annual", "start": "2026-10-31", "end": "2026-10-31", "days": 1, "note": ""}, {"id": "l96", "empId": "2024025", "type": "Annual", "start": "2026-09-20", "end": "2026-09-24", "days": 4, "note": "", "link": "https://drive.google.com/file/d/1L7ox_CaWCagWkRturjJYYbAN7JBJ8Crk/view?usp=drive_link"}, {"id": "l97", "empId": "2026003", "type": "Annual", "start": "2026-04-20", "end": "2026-04-22", "days": 3, "note": "", "link": "https://drive.google.com/file/d/1FUuuMYqQJhBYux4YZOX7jbJvh4VEB_YC/view?usp=drive_link"}, {"id": "l98", "empId": "2024030", "type": "Annual", "start": "2026-12-16", "end": "2026-12-18", "days": 2, "note": "", "link": "https://drive.google.com/file/d/1i1hOyW_jtCAIp5z_O5GdS0Jf2NVYBRAA/view?usp=drive_link"}, {"id": "l99", "empId": "2024022", "type": "Annual", "start": "2026-12-17", "end": "2026-12-17", "days": 1, "note": "", "link": "https://drive.google.com/file/d/15_lJp08PAwCZTET_2NLgT23B24s7jD9E/view?usp=drive_link"}, {"id": "l100", "empId": "2024002", "type": "Annual", "start": "2026-12-18", "end": "2026-12-31", "days": 12, "note": ""}, {"id": "l101", "empId": "2024005", "type": "Annual", "start": "2026-12-19", "end": "2026-12-19", "days": 1, "note": ""}, {"id": "l102", "empId": "2024007", "type": "Annual", "start": "2026-12-19", "end": "2026-12-19", "days": 1, "note": ""}, {"id": "l103", "empId": "2024022", "type": "Annual", "start": "2026-12-20", "end": "2026-12-23", "days": 3, "note": "", "link": "https://drive.google.com/file/d/15_lJp08PAwCZTET_2NLgT23B24s7jD9E/view?usp=drive_link"}, {"id": "l104", "empId": "2024027", "type": "Annual", "start": "2026-12-21", "end": "2026-12-22", "days": 2, "note": "", "link": "https://drive.google.com/file/d/15ypHfpLdHEap9kEUtEws5hkLDxTx5rhM/view?usp=drive_link"}, {"id": "l105", "empId": "2024019", "type": "Annual", "start": "2026-12-26", "end": "2026-12-28", "days": 3, "note": "", "link": "https://drive.google.com/file/d/1uC0B08yS1Ty33UV2eonzrc1U7LJNtmFr/view?usp=drive_link"}, {"id": "l106", "empId": "2024023", "type": "Annual", "start": "2026-12-27", "end": "2026-12-31", "days": 4, "note": "", "link": "https://drive.google.com/file/d/1NzKe_UOZpk7SIW4gC5d-4e-IzOWjOFAJ/view?usp=drive_link"}, {"id": "l107", "empId": "2024009", "type": "Annual", "start": "2026-12-15", "end": "2026-12-16", "days": 2, "note": "", "link": "https://drive.google.com/file/d/1wBzK2X120a6CR-YyibbDl_MyMDwUeeUh/view?usp=drive_link"}, {"id": "l108", "empId": "2024001", "type": "Annual", "start": "2026-12-19", "end": "2026-12-19", "days": 1, "note": ""}], "ready": {}}</script>
+<main>
+  <h1>Kalender Cuti (View-Only)</h1>
+  <p class="sub">Daftar jadwal dan informasi cuti karyawan.</p>
+  <div id="today"></div>
+  <h2>Kalender</h2>
+  <div class="panel" id="cal"></div>
+
+  <div class="row" style="margin-top:32px"><h2 style="margin:0 0 12px">Tim</h2><label style="display:flex;align-items:center;gap:8px;margin-bottom:12px">Tahun<select id="yearSel" style="width:auto"></select></label></div>
+  <div class="panel">
+    <div id="team"></div>
+    <form id="empForm" style="margin-top:12px">
+      <label>Nama<input id="eName" maxlength="40" placeholder="mis. Dewi Sari" required></label>
+      <label>Jatah cuti tahunan (hari)<input id="eAllow" type="number" min="0" max="365" value="12" required></label>
+      <p class="err" id="eErr"></p>
+      <div class="full"><button class="primary" type="submit">Tambah anggota tim</button> <button type="button" data-seed="1">Tambah semua 37 dari jadwal saya</button></div>
+    </form>
+  </div>
+
+  <details class="sec" id="leaveSec"><summary id="lHead">Catat Cuti</summary>
+  <div class="panel">
+    <form id="leaveForm">
+      <label class="full">Karyawan<select id="lEmp"></select></label>
+      
+      <label class="full">Catatan (opsional)<input id="lNote" maxlength="80"></label>
+      <label>Hari pertama<input id="lStart" type="date" required></label>
+      <label>Hari terakhir<input id="lEnd" type="date" required></label>
+      
+      <label class="full">Jumlah hari (opsional, kosongkan agar dihitung otomatis dari jadwal)<input id="lDays" type="number" min="1" max="60"></label>
+      <label class="full">Tautan borang cuti (Google Drive, opsional)<input id="lLink" type="url" placeholder="https://drive.google.com/..."></label>
+      <p class="err" id="lErr"></p>
+      <div class="full"><button class="primary" type="submit" id="lSubmit">Tambah cuti</button> <button type="button" id="lCancel" style="display:none">Batal</button></div>
+    </form>
+  </div>
+
+  </details>
+  <details class="sec" id="impSec"><summary>Impor dari Spreadsheet</summary>
+  <div class="panel">
+    <p class="meta" style="margin-top:0">Tempel daftar cuti langsung dari Google Sheets (format kolom NIK / GRUP / NAMA / JADWAL CUTI bisa dipakai apa adanya). Menempel ulang di kemudian hari hanya menambah cuti yang belum ada. Atau pakai baris sederhana dengan kolom: nama, jenis (tidak dipakai, semua dihitung cuti tahunan), hari pertama, hari terakhir, catatan (opsional). Tanggal bisa berformat 2026-03-15 atau 15/03/2026. Orang yang belum ada di tim akan ditambahkan otomatis.</p>
+    <form id="impForm">
+      <label class="full"><textarea id="impText" placeholder="Dewi Sari, Tahunan, 15/03/2026, 17/03/2026, Liburan keluarga"></textarea></label>
+      <label>Jatah cuti tahunan untuk orang baru<input id="impAllow" type="number" min="0" max="365" value="12"></label>
+      <p class="err" id="impErr"></p>
+      <div class="full"><button class="primary" type="submit">Impor baris</button> <button type="button" id="expBtn">Tampilkan data sebagai CSV</button> <button type="button" id="jsonBtn">Data untuk tautan baca-saja</button></div>
+    </form>
+    <textarea id="expText" readonly style="display:none;margin-top:12px"></textarea>
+    <details class="set" style="margin-top:12px"><summary>Pulihkan data dari cadangan</summary><label>Tempel data cadangan (JSON) di sini<textarea id="restText"></textarea></label><p class="err" id="restMsg"></p><button type="button" id="restBtn">Pulihkan</button></details>
+  </div>
+
+  </details>
+  <details class="sec" id="histSec"><summary>Riwayat Cuti</summary>
+  <div class="panel" id="history"></div></details>
+<details class="sec"><summary>Tim Bulanan dari Jadwal Anda</summary>
+  <div class="panel" id="roster"></div></details>
+</main>
+<script>
+(function(){
+  var KEY="leave-tracker-v1", state={emps:[],leaves:[]}, pending=null;
+  try{var raw=localStorage.getItem(KEY); if(raw){var p=JSON.parse(raw); if(p&&p.emps&&p.leaves) state=p;}}catch(e){}
+  var SNAP=null;try{var se=document.getElementById('snap');if(se&&se.textContent.trim())SNAP=JSON.parse(se.textContent);}catch(e){}
+  if(SNAP&&SNAP.emps&&SNAP.leaves){state=SNAP;document.body.className='view';}else SNAP=null;
+  function save(){if(SNAP)return;try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+  function $(id){return document.getElementById(id);}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+  function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+  function parse(s){var a=s.split("-");return new Date(+a[0],+a[1]-1,+a[2]);}
+  var R=[['2024003','Riyon Arianto','AAAAAAAAAAAA'],['2024004','Muchlis Ramadhan','BBBBBBBBBBBB'],['2024005','Ahmad Rozali','CCCCCCCCCCCC'],['2024006','Suwalip','DDDDDDDDDDDD'],['2024007','Marzilian','BBTDDDDDDDDD'],['2024008','Lidesman Laia','BBBBBBBBBBBT'],['2024009','Zul Rahman','AAAAAATCCCCC'],['2024010','Firdaus Usman','AAAATCCCCCCC'],['2024011','Syaiful Mujab','AAAAAAAAAATB'],['2024012','Usman Mauludin','CCCCCCCTBBBB'],['2024013','Sandy Sriwijaya P.','DDDDDDDDDTAA'],['2024014','Achmad Sapari','BBBBBBBBTDDD'],['2024015','Usman','CCCCCTAAAAAA'],['2024016','Karimuddin','DDDTBBBBBBBB'],['2024017','Rivaldi Aldianto','DTDDDDDDDDDD'],['2024018','Firdaus K.','CTCCCCCCCCCC'],['2024019','Lusius Beda Nama','DDDDDDDTAAAA'],['2024020','Kemas Yahya M.','AAAAAAAAAAAA'],['2024021','Heriyanto B.','AAAAAAAAAAAT'],['2024022','Muklis C.','CCAAAAAATCCC'],['2024023','Anriestito V.','AATCCCCCCCCC'],['2024024','Juan Mardely H.','CCCCCCCCCTBB'],['2024025','Heri Yanto','BBBBTDDDDDDD'],['2024026','Satriyo H.','BBBBBBBBBBBB'],['2024027','Aksyai Afrian','DDDDDTBBBBBB'],['2024028','Muklis','DDBBBBTDDDDD'],['2024029','M. Sabri','BBBBBBBBBBTA'],['2024030','Ilham Alimudin','CCCTAAAAAAAA'],['2026001','Ruli Handi S.','-DDDDDDDDDDD'],['2026002','Ariansyah S.','-CCCCCCCCCCC']],ROSTER={},HOL=['2026-01-01','2026-02-17','2026-03-19','2026-03-20','2026-03-23','2026-03-24','2026-04-03','2026-05-01','2026-05-14','2026-05-27','2026-06-01','2026-06-16','2026-08-17','2026-08-25'];
+  R.forEach(function(r){ROSTER[r[0]]=r[2];});
+  function teamOn(em,d){var r=em&&em.nik&&ROSTER[em.nik];if(!r)return null;var y=d.getFullYear(),m=y===2026?d.getMonth():(y>2026?11:0),c=r.charAt(m);return c==='-'?null:c;}
+  function schedOn(em,d){if(em&&em.sched)return em.sched;var c=teamOn(em,d);if(c==='T')return 'mon-sat';if(c)return c;return schedOf(em);}
+  function renderRosterOld(){var mon=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];$('roster').innerHTML='<div style="overflow-x:auto"><table class="rt"><thead><tr><th>Nama</th>'+mon.map(function(m){return '<th>'+m+'</th>';}).join('')+'</tr></thead><tbody>'+R.map(function(r){return '<tr><td>'+esc(r[1])+'</td>'+r[2].split('').map(function(c){return '<td class="c-'+(c==='-'?'x':c)+'">'+(c==='-'?'\u00b7':c)+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div><p class="meta">A sampai D: tim orang tersebut pada bulan itu. T: bertugas sebagai Train pada bulan itu. Titik berarti belum masuk daftar.</p><p class="meta">Jadwal tetap: Razali dan Marlon Harianja (Leader 1 dan 2) mengikuti siklus 10 hari. Anriestika (resepsionis) bekerja Senin sampai Jumat dan libur pada hari libur nasional. Empat petugas Parkir (Rahman, Aria, Dayoko, Heru) bekerja Senin sampai Sabtu. Minggu kerja Train berbeda-beda, jadi dihitung Senin sampai Sabtu.</p><p class="meta">Shift: I 07:00\u201315:00 \u00b7 II 15:00\u201323:00 \u00b7 III 23:00\u201307:00 \u00b7 IV 07:00\u201323:00 \u00b7 V 08:00\u201316:30 \u00b7 VI 07:00\u201312:00 dan 12:00\u201317:00. Yang libur pada Jumat pagi mengikuti kegiatan kesegaran jasmani di Poltek.</p><p class="meta">Hari libur nasional resepsionis yang dipakai saat menghitung: 1 Jan, 17 Feb, 19, 20, 23 dan 24 Mar, 3 Apr, 1, 14 dan 27 Mei, 1 dan 16 Jun, 17 dan 25 Agu. Setelah 2026, tim bulan Desember dipakai sampai Anda memperbaruinya.</p>';}
+  var PH={B:0,D:1,A:2,C:3},SCH=[["","Otomatis (dari tim bulanan)"],["A","Tim A (3 masuk, 1 libur)"],["B","Tim B (3 masuk, 1 libur)"],["C","Tim C (3 masuk, 1 libur)"],["D","Tim D (3 masuk, 1 libur)"],["L1","Siklus Leader 1"],["L2","Siklus Leader 2"],["mon-sat","Senin–Sabtu"],["mon-fri","Senin–Jumat"],["every","Setiap hari"]];
+  function schedOf(em){if(em&&em.sched)return em.sched;if(em&&em.nik==="2024001")return "L1";if(em&&em.nik==="2024002")return "L2";var g=((em&&em.group)||"").toLowerCase();return {alfa:"A",bravo:"B",charlie:"C",delta:"D",resepsionis:"mon-fri"}[g]||"mon-sat";}
+  function weekdays(s,e,em){var sc,n=0,d=parse(s),end=parse(e);while(d<=end){var w=d.getDay(),ok;sc=schedOn(em,d);var i=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,0,1))/864e5);if(PH[sc]!==undefined){ok=(((i%4)+4)%4)!==PH[sc];}else if(sc==="L1"||sc==="L2"){ok=(sc==="L1"?[0,4]:[5,9]).indexOf(((i%10)+10)%10)<0;}else if(sc==="mon-fri")ok=w!==0&&w!==6&&HOL.indexOf(iso(d))<0;else if(sc==="every")ok=true;else ok=w!==0;if(ok)n++;d.setDate(d.getDate()+1);}return n;}
+  function fmt(s){return parse(s).toLocaleDateString('id-ID',{day:"numeric",month:"short",year:"numeric"});}
+  function emp(id){return state.emps.filter(function(e){return e.id===id;})[0];}
+  var TL={Annual:'Cuti tahunan',Sick:'Sakit',Other:'Lainnya'};
+  var NOEL={'2026001':1,'2026002':1,'2026006':1};
+  function allowFor(e,y){var v=e.al&&e.al[y];if(v===null)return null;return typeof v==='number'?v:e.allow;}
+  function fixEl(){state.leaves.forEach(function(l){l.type='Annual';});state.emps.forEach(function(e){if(NOEL[e.nik]&&!e.al)e.al={2026:0,2027:null};});}
+  var year=new Date().getFullYear(), curYear=year;
+  function populateYears(){
+    var ys={};ys[curYear]=1;ys[curYear+1]=1;ys[year]=1;
+    state.leaves.forEach(function(l){ys[+l.start.slice(0,4)]=1;});
+    $("yearSel").innerHTML=Object.keys(ys).map(Number).sort().map(function(y){return '<option'+(y===year?' selected':'')+'>'+y+'</option>';}).join("");
+  }
+  function pdate(s){s=s.trim();var m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);if(m)return m[1]+"-"+("0"+m[2]).slice(-2)+"-"+("0"+m[3]).slice(-2);m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);if(m)return m[3]+"-"+("0"+m[2]).slice(-2)+"-"+("0"+m[1]).slice(-2);return null;}
+
+  function render(){
+    fixEl();renderRoster();var today=iso(new Date());populateYears();renderCal();
+    var outNow=sortOut(outOn(today),today);
+    $("today").innerHTML=outNow.length
+      ? outNow.map(function(l){var e=emp(l.empId);return '<div class="out"><b>'+esc(e?e.name:"Tidak dikenal")+(e&&e.nik?' ('+esc(e.nik)+')':'')+' sedang cuti hari ini</b><span class="meta">'+TL[l.type]+' sampai '+fmt(l.end)+'</span></div>';}).join("")
+      : '<div class="out"><b>Semua masuk hari ini</b><span class="meta">Tidak ada yang cuti.</span></div>';
+
+    /*var oldTeam=state.emps.length?state.emps.map(function(e){
+      var mine=state.leaves.filter(function(l){return l.empId===e.id&&l.start.slice(0,4)==String(year);});
+      var ann=mine.filter(function(l){return l.type==="Annual";}).reduce(function(a,l){return a+l.days;},0);
+      var sick=mine.filter(function(l){return l.type==="Sick";}).reduce(function(a,l){return a+l.days;},0);
+      var left=e.allow-ann, pct=e.allow?Math.min(100,ann/e.allow*100):100;
+      var del=pending===e.id?'<button class="link" data-rm="'+e.id+'" style="color:var(--danger)">Yakin hapus</button>':'<button class="link" data-rm="'+e.id+'">Hapus</button>';
+      return '<div class="emp"><div class="row"><span><span class="name">'+esc(e.name)+'</span>'+(e.group?' <span class="meta">'+esc(e.group)+'</span>':'')+'</span><span>'+(left<0?'<b style="color:var(--danger)">'+(-left)+' hari melebihi jatah</b>':'<b>'+left+'</b> hari cuti tahunan tersisa')+' '+del+'</span></div>'
+        +'<div class="bar"><i class="'+(left<0?'over':'')+'" style="width:'+pct+'%"></i></div>'
+        +'<div class="meta">'+ann+' dari '+e.allow+' hari cuti tahunan terpakai pada '+year+' · '+sick+' hari sakit</div><div class="meta" style="margin-top:6px">Jadwal <select data-sch="'+e.id+'" style="width:auto;padding:3px 6px">'+SCH.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===(e.sched||'')?' selected':'')+'>'+o[1]+'</option>';}).join("")+'</select></div></div>';
+    }).join(""):'<p class="empty">Belum ada anggota tim. Tekan tombol di bawah untuk menambahkan semua orang dari jadwal Anda, atau tambahkan satu orang.</p>';
+
+    var vis=state.emps.filter(function(e){return allowFor(e,year)!==null;}),hid=state.emps.filter(function(e){return allowFor(e,year)===null;});
+    $("team").innerHTML=(vis.length?'<div class="tg">'+vis.map(function(e){
+      var mine=state.leaves.filter(function(l){return l.empId===e.id&&l.start.slice(0,4)==String(year);});
+      var ann=mine.filter(function(l){return l.type==="Annual";}).reduce(function(a,l){return a+l.days;},0);
+      var sick=mine.filter(function(l){return l.type==="Sick";}).reduce(function(a,l){return a+l.days;},0);
+      var al=allowFor(e,year),left=al-ann,pct=al?Math.min(100,ann/al*100):100;
+      var del=pending===e.id?'<button class="link" data-rm="'+e.id+'" style="color:var(--danger)">Yakin?</button>':'<button class="link" data-rm="'+e.id+'">Hapus</button>';
+      var main=(al===0&&ann===0)?'<div class="meta" style="margin:8px 0 4px">Belum berhak cuti tahun ini</div>':(left<0?'<div style="margin-top:6px;color:var(--danger)"><b>'+(-left)+'</b> hari melebihi jatah</div>':'<div style="margin-top:6px"><b>'+left+'</b> hari tersisa <span class="meta">dari '+al+'</span></div>')+'<div class="bar"><i class="'+(left<0?'over':'')+'" style="width:'+pct+'%"></i></div>';
+      return '<div class="tc"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><span><span class="name">'+esc(e.name)+'</span>'+(e.group?'<br><span class="meta">'+esc(e.group)+'</span>':'')+'</span>'+del+'</div>'+main+'<div class="meta">'+ann+' terpakai \u00b7 '+sick+' sakit</div><details class="set"><summary>Atur</summary><label>Jadwal<select data-sch="'+e.id+'">'+SCH.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===(e.sched||'')?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></label><label>Jatah '+year+' (hari)<input type="number" min="0" max="365" data-al="'+e.id+'" value="'+al+'"></label></details></div>';
+    }).join('')+'</div>':'<p class="empty">Belum ada anggota tim. Tekan tombol di bawah untuk menambahkan semua orang dari jadwal Anda, atau tambahkan satu orang.</p>')+(hid.length?'<p class="meta" style="margin:12px 0 0">Belum ditampilkan untuk '+year+': '+hid.map(function(e){return esc(e.name);}).join(', ')+'. <button type="button" class="link" data-unhide="1">Tampilkan</button></p>':'');
+
+    */
+    $("team").innerHTML=teamView();
+    var keepEmp=$("lEmp").value;$("lEmp").innerHTML=state.emps.length?state.emps.map(function(e){return '<option value="'+e.id+'">'+esc(e.name)+(e.nik?' ('+esc(e.nik)+')':'')+'</option>';}).join(""):'<option value="">Tambahkan anggota tim dulu</option>';
+
+    if(keepEmp)$("lEmp").value=keepEmp;
+    var ls=state.leaves.slice().sort(function(a,b){return a.start<b.start?1:-1;});
+    $("history").innerHTML=ls.length?ls.map(function(l){var e=emp(l.empId);
+      return '<div class="item"><div class="row"><span><span class="name">'+esc(e?e.name:"Karyawan dihapus")+'</span>'+(e&&e.nik?' <span class="meta">'+esc(e.nik)+'</span>':'')+(e?' <span class="meta">'+esc(teamTxt(e,l.start))+'</span>':'')+'</span>'
+        +'<span><button class="link" data-edit="'+l.id+'">Ubah</button><button class="link" data-del="'+l.id+'">Hapus</button></span></div>'
+        +'<div class="meta">'+fmt(l.start)+(l.start!==l.end?' sampai '+fmt(l.end):'')+' · '+l.days+' hari kerja'+(l.link?' \u00b7 <a href="'+esc(l.link)+'" target="_blank" rel="noopener noreferrer">Borang</a>':'')+(l.note?' · '+esc(l.note):'')+'</div></div>';
+    }).join(""):'<p class="empty">Belum ada cuti yang dicatat.</p>';
+  }
+
+  $("empForm").addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var n=$("eName").value.trim(), a=parseInt($("eAllow").value,10);
+    if(!n){$("eErr").textContent="Masukkan nama.";return;}
+    if(isNaN(a)||a<0){$("eErr").textContent="Masukkan jumlah hari cuti tahunan.";return;}
+    state.emps.push({id:uid(),name:n,allow:a});
+    $("eErr").textContent="";$("eName").value="";save();render();
+  });
+
+  $("leaveForm").addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var id=$("lEmp").value,s=$("lStart").value,e=$("lEnd").value,err=$("lErr");
+    if(!id){err.textContent="Tambahkan anggota tim sebelum mencatat cuti.";return;}
+    if(!s||!e){err.textContent="Pilih hari pertama dan hari terakhir.";return;}
+    if(e<s){err.textContent="Hari terakhir harus sama dengan atau setelah hari pertama.";return;}
+    var d=parseInt($("lDays").value,10);if(isNaN(d)||d<1)d=weekdays(s,e,emp(id));
+    if(d===0){err.textContent="Tanggal tersebut tidak mengandung hari yang bisa dihitung. Periksa tanggal dan jadwal orangnya.";return;}
+    var lk=$("lLink").value.trim();if(lk&&!/^https?:\/\//i.test(lk)){err.textContent="Tautan harus diawali https://";return;}
+    if(editId){var L=state.leaves.filter(function(x){return x.id===editId;})[0];if(L){L.empId=id;L.start=s;L.end=e;L.days=d;L.note=$("lNote").value.trim();L.link=lk;}stopEdit();}else state.leaves.push({id:uid(),empId:id,type:"Annual",start:s,end:e,days:d,note:$("lNote").value.trim(),link:lk});
+    err.textContent="";$("lNote").value="";$("lDays").value="";$("lLink").value="";save();render();
+  });
+
+  document.addEventListener("click",function(ev){
+    var t=ev.target;
+    if(t.dataset&&t.dataset.del){if(editId===t.dataset.del)stopEdit();state.leaves=state.leaves.filter(function(l){return l.id!==t.dataset.del;});save();render();}
+    else if(t.dataset&&t.dataset.rm){
+      if(pending===t.dataset.rm){state.emps=state.emps.filter(function(e){return e.id!==pending;});state.leaves=state.leaves.filter(function(l){return l.empId!==pending;});pending=null;save();}
+      else pending=t.dataset.rm;
+      render();
+    } else if(pending){pending=null;render();}
+  });
+
+  $("yearSel").addEventListener("change",function(){year=+this.value;render();});
+
+  $("impForm").addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var add=0,bad=[],newEmps=0,allow=parseInt($("impAllow").value,10);
+    if(isNaN(allow)||allow<0)allow=12;
+    function sd(x){var r=x.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);if(!r)return null;return pdate(r[1]+"/"+r[2]+"/"+(r[3].length===2?"20"+r[3]:r[3]));}
+    var raw=$("impText").value,cur=null,sheet=raw.split(/\r?\n/).some(function(l){var q=l.split("\t");return q.length>5&&/^\d{6,}$/.test((q[1]||"").trim());});
+    raw.split(/\r?\n/).forEach(function(line,i){
+      if(sheet){
+        var q=line.split("\t"),nik=(q[1]||"").trim(),nm=(q[3]||"").trim(),when=(q[4]||"").trim();
+        if(/^\d{6,}$/.test(nik)&&nm){
+          var grp=(q[2]||"").trim();
+          cur=state.emps.filter(function(x){return x.nik===nik;})[0];
+          if(!cur){
+            var dup=state.emps.filter(function(x){return x.nik!==nik&&x.name.toLowerCase()===nm.toLowerCase();})[0];
+            if(dup&&dup.group)dup.name=dup.name+" ("+dup.group+")";
+            cur={id:uid(),name:dup?nm+" ("+grp+")":nm,group:grp,nik:nik,allow:allow};state.emps.push(cur);newEmps++;
+          }
+        } else if(nm||nik){cur=null;}
+        if(!cur||!/\d\/\d/.test(when))return;
+        var m=when.split(/\s*-\s*/),yr=/^\d{4}$/.test(m[0]),s=yr?null:sd(m[0]),e=sd(m[1]||m[0]);
+        if(yr)s=e;
+        if(!s||!e||e<s){bad.push(i+1);return;}
+        if(state.leaves.some(function(l){return l.empId===cur.id&&l.start===s&&l.end===e;}))return;
+        var dd=parseInt((q[6]||"").trim(),10);if(isNaN(dd))dd=weekdays(s,e);
+        state.leaves.push({id:uid(),empId:cur.id,type:"Annual",start:s,end:e,days:dd,note:((q[5]||"").trim()+(yr?" Dimulai pada "+m[0]+", total "+dd+" hari":"")).trim()});add++;
+        return;
+      }
+      if(!line.trim())return;
+      var p=line.indexOf("\t")>=0?line.split("\t"):line.split(",");
+      var name=(p[0]||"").trim(),s=pdate(p[2]||""),e=pdate(p[3]||"");
+      if(!s&&!e&&i===0)return;
+      if(!name||!s||!e||e<s||iso(parse(s))!==s||iso(parse(e))!==e){bad.push(i+1);return;}
+      var d=weekdays(s,e);if(!d){bad.push(i+1);return;}
+      var em=state.emps.filter(function(x){return x.name.toLowerCase()===name.toLowerCase();})[0];
+      if(!em){em={id:uid(),name:name,allow:allow};state.emps.push(em);newEmps++;}
+      var ty=(p[1]||"").trim().toLowerCase();ty="Annual";
+      state.leaves.push({id:uid(),empId:em.id,type:ty,start:s,end:e,days:d,note:p.slice(4).join(", ").trim()});add++;
+    });
+    save();
+    if(add)$("impText").value="";
+    $("impErr").textContent="Berhasil mengimpor "+add+" baris"+(newEmps?" dan menambahkan "+newEmps+" orang baru":"")+"."+(bad.length?" Baris "+bad.join(", ")+" dilewati: periksa nama dan tanggalnya.":"");
+    render();
+  });
+
+  $("expBtn").addEventListener("click",function(){
+    var rows=["Nama,Jenis,Hari pertama,Hari terakhir,Hari kerja,Catatan,Tautan borang"];
+    state.leaves.slice().sort(function(a,b){return a.start<b.start?-1:1;}).forEach(function(l){
+      var e=emp(l.empId);
+      rows.push([e?e.name:"",TL[l.type],l.start,l.end,l.days,l.note,l.link||""].map(function(v){v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(","));
+    });
+    var t=$("expText");t.style.display="block";t.value=rows.join("\n");t.select();
+  });
+
+  document.addEventListener("change",function(ev){var t=ev.target;if(t.dataset&&t.dataset.sch){var x=emp(t.dataset.sch);if(x){x.sched=t.value;save();render();}}});
+  var calY=new Date().getFullYear(),calM=new Date().getMonth(),calSel=null;
+  function renderCal(){
+    var dim=new Date(calY,calM+1,0).getDate(),lead=new Date(calY,calM,1).getDay(),ts=iso(new Date()),mn=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    var h='<div class="row" style="align-items:center;margin-bottom:8px"><button type="button" data-cn="-1" aria-label="Bulan sebelumnya">\u2039</button><b>'+mn[calM]+' '+calY+'</b><button type="button" data-cn="1" aria-label="Bulan berikutnya">\u203a</button></div><div class="cal">';
+    ['Min','Sen','Sel','Rab','Kam','Jum','Sab'].forEach(function(w){h+='<div class="cw">'+w+'</div>';});
+    for(var i=0;i<lead;i++)h+='<div></div>';
+    for(var d=1;d<=dim;d++){
+      var ds=calY+'-'+('0'+(calM+1)).slice(-2)+'-'+('0'+d).slice(-2);
+      var n=outOn(ds).length;
+      h+='<button type="button" class="cd'+(ds===ts?' tdy':'')+(ds===calSel?' sel':'')+'" data-cd="'+ds+'"><span>'+d+'</span>'+(n?'<i class="'+(ds<ts?'past':ds>ts?'next':'now')+'">'+n+'</i>':'')+'</button>';
+    }
+    h+='</div>';
+    if(calSel){
+      var out=sortOut(outOn(calSel),calSel);
+      h+='<div class="calout"><b>'+fmt(calSel)+'</b> <span class="meta">'+(calSel<ts?'sudah lewat':calSel>ts?'akan datang':'hari ini')+'</span>'+(out.length?out.map(function(l){var e=emp(l.empId);return '<div>'+esc(e?e.name:'Tidak dikenal')+(e&&e.nik?' <span class="meta">'+esc(e.nik)+'</span>':'')+(e?' <span class="meta">'+esc(groupAt(e,calSel))+'</span>':'')+'</div>';}).join(''):'<div class="meta">Tidak ada yang cuti.</div>')+'</div>';
+    }
+    h+='<div class="meta" style="margin-top:10px"><span class="lg"><i class="past">1</i>Sudah lewat</span><span class="lg"><i class="now">1</i>Hari ini</span><span class="lg"><i class="next">1</i>Akan datang</span></div>';
+    $('cal').innerHTML=h;
+  }
+  function works(em,d){var sc=schedOn(em,d),w=d.getDay(),i=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,0,1))/864e5);if(PH[sc]!==undefined)return (((i%4)+4)%4)!==PH[sc];if(sc==='L1'||sc==='L2')return (sc==='L1'?[0,4]:[5,9]).indexOf(((i%10)+10)%10)<0;if(sc==='mon-fri')return w!==0&&w!==6&&HOL.indexOf(iso(d))<0;if(sc==='every')return true;return w!==0;}
+  function outOn(ds){return state.leaves.filter(function(l){if(l.start>ds||l.end<ds)return false;var e=emp(l.empId);return !e||works(e,parse(ds));});}
+  function nameOf(r){var em=state.emps.filter(function(e){return e.nik===r[0];})[0];return em?em.name:r[1];}
+  var rosterM=Math.min(11,Math.max(0,new Date().getMonth()));
+  function renderRoster(){
+    renderRosterOld();
+    var mn=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'],cols={A:[],B:[],C:[],D:[],T:[]};
+    R.forEach(function(r){var c=r[2].charAt(rosterM);if(cols[c])cols[c].push(esc(nameOf(r))+' <span class="meta">'+r[0]+'</span>');});
+    var h='<label style="display:flex;align-items:center;gap:8px;margin-bottom:12px">Bulan (2026)<select id="rosterSel" style="width:auto">'+mn.map(function(m,i){return '<option value="'+i+'"'+(i===rosterM?' selected':'')+'>'+m+'</option>';}).join('')+'</select></label><div class="rg">';
+    [['A','Alfa'],['B','Bravo'],['C','Charlie'],['D','Delta'],['T','Train']].forEach(function(g){h+='<div><div class="rh c-'+g[0]+'">'+g[1]+'</div>'+cols[g[0]].map(function(n){return '<div>'+n+'</div>';}).join('')+'</div>';});
+    h+='</div>';
+    var w=$('roster').querySelector('div');w.style.overflowX='visible';w.innerHTML=h;
+    var ps=$('roster').querySelectorAll('p.meta');if(ps[0])ps[0].remove();
+  }
+  document.addEventListener('change',function(ev){var t=ev.target;if(t.dataset&&t.dataset.nm){var y2=emp(t.dataset.nm),nv=t.value.trim();if(y2&&nv){y2.name=nv;save();render();}return;}if(t.id==='teamMsel'){teamM=+t.value;render();return;}if(t.id==='rosterSel'){rosterM=+t.value;renderRoster();return;}if(t.dataset&&t.dataset.al){var x=emp(t.dataset.al),v=parseInt(t.value,10);if(x&&!isNaN(v)&&v>=0){x.al=x.al||{};x.al[year]=v;save();render();}}});
+  var MNAME=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'],GN={A:'Alfa',B:'Bravo',C:'Charlie',D:'Delta',T:'Train'},GORD=['Leader','Alfa','Bravo','Charlie','Delta','Train','Resepsionis','Parkir'],teamM=new Date().getMonth(),grp='',stF='',openId=null;
+  var editId=null;
+  function startEdit(id){var l=state.leaves.filter(function(x){return x.id===id;})[0];if(!l)return;editId=id;$('lEmp').value=l.empId;$('lStart').value=l.start;$('lEnd').value=l.end;$('lNote').value=l.note||'';$('lDays').value=l.days;$('lLink').value=l.link||'';$('lSubmit').textContent='Simpan perubahan';$('lCancel').style.display='';$('lHead').textContent='Ubah Cuti';$('lErr').textContent='';$('leaveSec').open=true;$('leaveForm').scrollIntoView({behavior:'smooth',block:'center'});}
+  function stopEdit(){editId=null;$('lSubmit').textContent='Tambah cuti';$('lCancel').style.display='none';$('lHead').textContent='Catat Cuti';$('lNote').value='';$('lDays').value='';$('lLink').value='';}
+  $('lCancel').addEventListener('click',stopEdit);
+  $('lStart').addEventListener('change',function(){if(editId)$('lDays').value='';});
+  $('lEnd').addEventListener('change',function(){if(editId)$('lDays').value='';});
+  function sortOut(list,ds){return list.slice().sort(function(a,b){var ea=emp(a.empId),eb=emp(b.empId),ga=ea?GORD.indexOf(groupAt(ea,ds)):99,gb=eb?GORD.indexOf(groupAt(eb,ds)):99;if(ga<0)ga=98;if(gb<0)gb=98;if(ga!==gb)return ga-gb;return String(ea&&ea.nik||'')<String(eb&&eb.nik||'')?-1:1;});}
+  function statusOf(e){
+    var ann=state.leaves.filter(function(l){return l.empId===e.id&&l.start.slice(0,4)==String(year);}).reduce(function(a,l){return a+l.days;},0);
+    var al=allowFor(e,year),left=al-ann,td=iso(new Date()),lim=iso(new Date(Date.now()+30*864e5));
+    var inL=state.leaves.some(function(l){return l.empId===e.id&&l.start<=td&&l.end>=td;}),nx=state.leaves.some(function(l){return l.empId===e.id&&l.start>td&&l.start<=lim;});
+    if(al===0&&ann===0)return 'na';if(year===curYear&&inL)return 'on';if(year===curYear&&nx)return 'soon';if(left<=0)return 'out';if(left<=4)return 'low';if(left<=8)return 'mid';return 'hi';
+  }
+  function legendHtml(vis){
+    var c={};vis.forEach(function(e){var s=statusOf(e);c[s]=(c[s]||0)+1;});
+    var L=[['on','Sedang cuti'],['soon','Akan cuti (30 hari ke depan)'],['out','Cuti habis'],['low','Sisa 1\u20134'],['mid','Sisa 5\u20138'],['hi','Sisa 9\u201312'],['na','Belum berhak']];
+    return '<div style="margin-bottom:6px">'+L.map(function(x){return '<button type="button" class="lgd st-'+x[0]+(stF===x[0]?' on':'')+'" data-st="'+x[0]+'">'+x[1]+': <b>'+(c[x[0]]||0)+'</b></button>';}).join('')+'</div>';
+  }
+  var restArm=false;
+  $('restBtn').addEventListener('click',function(){
+    var m=$('restMsg'),o;
+    try{o=JSON.parse($('restText').value);}catch(x){m.textContent='Teksnya tidak bisa dibaca. Pastikan Anda menyalin seluruh data cadangan.';return;}
+    if(!o||!Array.isArray(o.emps)||!Array.isArray(o.leaves)){m.textContent='Data cadangan tidak lengkap.';return;}
+    if(state.emps.length&&!restArm){restArm=true;this.textContent='Yakin? Data di perangkat ini akan diganti. Tekan sekali lagi.';return;}
+    restArm=false;this.textContent='Pulihkan';
+    state={emps:o.emps,leaves:o.leaves,ready:o.ready||{}};save();render();renderRoster();$('restText').value='';
+    m.textContent='Berhasil memulihkan '+o.emps.length+' orang dan '+o.leaves.length+' cuti.';
+  });
+  $('jsonBtn').addEventListener('click',function(){var t=$('expText');t.style.display='block';t.value=JSON.stringify({at:new Date().toISOString(),emps:state.emps,leaves:state.leaves,ready:state.ready||{}});t.select();});
+  function groupAt(e,ds){
+    if(e.nik==='2024001'||e.nik==='2024002')return 'Leader';
+    if(e.nik==='2025031')return 'Resepsionis';
+    if(['2026003','2026004','2026005','2026006'].indexOf(e.nik)>=0)return 'Parkir';
+    var c=teamOn(e,parse(ds));
+    return c?GN[c]:(e.group||'');
+  }
+  function teamTxt(e,ds){var a=groupAt(e,ds),b=groupAt(e,iso(new Date()));return a+(b&&b!==a?' (kini '+b+')':'');}
+  function teamHist(e){var r=e.nik&&ROSTER[e.nik];if(!r)return '';var sm=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],out=[],i=0;while(i<12){var c=r.charAt(i),j=i;while(j+1<12&&r.charAt(j+1)===c)j++;if(c!=='-')out.push((i===j?sm[i]:sm[i]+'\u2013'+sm[j])+' '+GN[c]);i=j+1;}return out.join(' \u00b7 ');}
+  function groupOf(e){
+    if(e.nik==='2024001'||e.nik==='2024002')return 'Leader';
+    if(e.nik==='2025031')return 'Resepsionis';
+    if(['2026003','2026004','2026005','2026006'].indexOf(e.nik)>=0)return 'Parkir';
+    var c=teamOn(e,new Date(year,teamM,15));
+    return c?GN[c]:(e.group||'Lainnya');
+  }
+  function cardHtml(e){
+    var mine=state.leaves.filter(function(l){return l.empId===e.id&&l.start.slice(0,4)==String(year);});
+    var ann=mine.filter(function(l){return l.type==='Annual';}).reduce(function(a,l){return a+l.days;},0);
+    var sick=mine.filter(function(l){return l.type==='Sick';}).reduce(function(a,l){return a+l.days;},0);
+    var al=allowFor(e,year),left=al-ann,pct=al?Math.min(100,ann/al*100):100,open=openId===e.id;
+    var td=iso(new Date()),lim=iso(new Date(Date.now()+30*864e5)),inL=state.leaves.some(function(l){return l.empId===e.id&&l.start<=td&&l.end>=td;}),nx=state.leaves.filter(function(l){return l.empId===e.id&&l.start>td&&l.start<=lim;}).sort(function(a,b){return a.start<b.start?-1:1;})[0],st,lab;
+    if(al===0&&ann===0){st='na';lab='Belum berhak cuti';}else if(year===curYear&&inL){st='on';lab='Sedang cuti';}else if(year===curYear&&nx){st='soon';lab='Akan cuti, '+fmt(nx.start);}else if(left<=0){st='out';lab='Cuti habis';}else if(left<=4){st='low';lab='Sisa 1\u20134 hari';}else if(left<=8){st='mid';lab='Sisa 5\u20138 hari';}else{st='hi';lab=left>12?'Sisa '+left+' hari':'Sisa 9\u201312 hari';}
+    var del=pending===e.id?'<button class="link" data-rm="'+e.id+'" style="color:var(--danger)">Yakin?</button>':'<button class="link" data-rm="'+e.id+'">Hapus</button>';
+    var main=(al===0&&ann===0)?'<div class="meta" style="margin:8px 0 4px">Belum berhak cuti tahun ini</div>':(left<0?'<div style="margin-top:6px;color:var(--danger)"><b>'+(-left)+'</b> hari melebihi jatah</div>':'<div style="margin-top:6px"><b>'+left+'</b> hari tersisa <span class="meta">dari '+al+'</span></div>')+'<div class="bar"><i class="'+(left<0?'over':'')+'" style="width:'+pct+'%"></i></div>';
+    var lv=open?'<div class="lv">'+(year===2026&&teamHist(e)?'<div class="meta" style="margin-bottom:4px">Tim 2026: '+teamHist(e)+'</div>':'')+(mine.length?mine.slice().sort(function(a,b){return a.start<b.start?-1:1;}).map(function(l){return '<div class="lvi">'+fmt(l.start)+(l.start!==l.end?' sampai '+fmt(l.end):'')+' \u00b7 '+l.days+' hari <span class="meta">'+esc(teamTxt(e,l.start))+'</span>'+(l.link?' <a href="'+esc(l.link)+'" target="_blank" rel="noopener noreferrer">Borang</a>':'')+(l.note?' <span class="meta">'+esc(l.note)+'</span>':'')+' <button class="link" data-edit="'+l.id+'">Ubah</button><button class="link" data-del="'+l.id+'">Hapus</button></div>';}).join(''):'<div class="meta">Belum ada cuti pada '+year+'.</div>')+'</div>':'';
+    return '<div class="tc st-'+st+(open?' open':'')+'" data-card="'+e.id+'"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><span><span class="name">'+esc(e.name)+'</span>'+(e.nik?' <span class="meta">'+esc(e.nik)+'</span>':'')+'</span>'+del+'</div>'+'<div class="stb">'+lab+'</div>'+main+'<div class="meta">'+ann+' hari terpakai</div>'+lv+'<details class="set"><summary>Atur</summary><label>Nama<input type="text" maxlength="40" data-nm="'+e.id+'" value="'+esc(e.name)+'"></label><label>Jadwal<select data-sch="'+e.id+'">'+SCH.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===(e.sched||'')?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></label><label>Jatah '+year+' (hari)<input type="number" min="0" max="365" data-al="'+e.id+'" value="'+al+'"></label></details></div>';
+  }
+  function teamView(){
+    if(!(year<=curYear||(state.ready&&state.ready[year])))return '<p class="empty">Daftar tim '+year+' belum disiapkan, jadi belum ada nama di sini. <button type="button" class="link" data-ready="1">Siapkan tim '+year+'</button></p>';
+    if(!state.emps.length)return '<p class="empty">Belum ada anggota tim. Tekan tombol di bawah untuk menambahkan semua orang dari jadwal Anda, atau tambahkan satu orang.</p>';
+    var vis=state.emps.filter(function(e){return allowFor(e,year)!==null;}),hid=state.emps.filter(function(e){return allowFor(e,year)===null;}),groups={};
+    vis.forEach(function(e){var g=groupOf(e);(groups[g]=groups[g]||[]).push(e);});Object.keys(groups).forEach(function(g){groups[g].sort(function(a,b){return String(a.nik||'')<String(b.nik||'')?-1:1;});});
+    var names=GORD.filter(function(g){return groups[g];});
+    Object.keys(groups).forEach(function(g){if(names.indexOf(g)<0)names.push(g);});
+    if(grp&&!groups[grp])grp='';
+    var h='<div class="chips"><label style="display:flex;align-items:center;gap:8px;margin-right:8px">Tim bulan<select id="teamMsel" style="width:auto">'+MNAME.map(function(m,i){return '<option value="'+i+'"'+(i===teamM?' selected':'')+'>'+m+'</option>';}).join('')+'</select></label></div>';
+    h+='<div class="chips"><button type="button" class="chip'+(grp===''?' on':'')+'" data-grp="">Semua ('+vis.length+')</button>'+names.map(function(g){return '<button type="button" class="chip'+(grp===g?' on':'')+'" data-grp="'+g+'">'+g+' ('+groups[g].length+')</button>';}).join('')+'</div><p class="meta" style="margin:0 0 4px">Klik kartu untuk melihat cuti yang sudah diambil. Klik salah satu warna di bawah untuk menyaring.</p>'+legendHtml(vis)+'';
+    names.forEach(function(g){if(grp&&grp!==g)return;var ls=groups[g].filter(function(e){return !stF||statusOf(e)===stF;});if(!ls.length)return;h+='<div class="gh">'+g+' <span class="meta">('+ls.length+')</span></div><div class="tg">'+ls.map(cardHtml).join('')+'</div>';});
+    if(stF&&!vis.some(function(e){return statusOf(e)===stF;}))h+='<p class="empty">Tidak ada orang dengan status ini.</p>';
+    if(hid.length)h+='<p class="meta" style="margin:12px 0 0">Belum ditampilkan untuk '+year+': '+hid.map(function(e){return esc(e.name);}).join(', ')+'. <button type="button" class="link" data-unhide="1">Tampilkan</button></p>';
+    return h;
+  }
+  function seed(){
+    var G={A:'Alfa',B:'Bravo',C:'Charlie',D:'Delta',T:'Train'};
+    function put(nik,name,grp){if(state.emps.some(function(e){return e.nik===nik;}))return;state.emps.push({id:uid(),name:name,group:grp,nik:nik,allow:12});}
+    put('2024001','Razali','Leader');put('2024002','Marlon Harianja','Leader');
+    R.forEach(function(r){put(r[0],r[1],G[r[2].charAt(11)]);});
+    put('2025031','Anriestika Vionadifta','Resepsionis');
+    put('2026003','Rahman Saleh','Parkir');put('2026004','Aria Sasongko','Parkir');put('2026005','Dayoko','Parkir');put('2026006','Heru Widodo','Parkir');
+    save();render();
+  }
+  document.addEventListener('click',function(ev){
+    var t=ev.target,b=t.closest?t.closest('[data-cn],[data-cd],[data-seed],[data-unhide],[data-grp],[data-ready],[data-edit],[data-st]'):null;
+    if(!b){var c=(t.closest&&!t.closest('button,select,input,label,summary,details'))?t.closest('[data-card]'):null;if(c){openId=openId===c.dataset.card?null:c.dataset.card;render();}return;}
+    if(b.dataset.st){stF=stF===b.dataset.st?'':b.dataset.st;render();return;}
+    if(b.dataset.edit){startEdit(b.dataset.edit);return;}
+    if('grp' in b.dataset){grp=b.dataset.grp;render();return;}
+    if(b.dataset.ready){state.ready=state.ready||{};state.ready[year]=true;save();render();return;}
+    if(b.dataset.unhide){state.emps.forEach(function(e){if(allowFor(e,year)===null){e.al=e.al||{};e.al[year]=12;}});save();render();return;}
+    if(b.dataset.seed){seed();return;}
+    if(b.dataset.cn){calM+=+b.dataset.cn;if(calM<0){calM=11;calY--;}if(calM>11){calM=0;calY++;}calSel=null;}
+    else{calSel=b.dataset.cd===calSel?null:b.dataset.cd;}
+    renderCal();
+  });
+  renderRoster();
+  var t=iso(new Date());$("lStart").value=t;$("lEnd").value=t;
+  render();
+  function setCap(){var sb=document.querySelector('.sub');if(sb&&SNAP&&SNAP.at)sb.innerHTML='Daftar jadwal dan informasi cuti karyawan.<br><span class="meta">Data per '+fmt(SNAP.at.slice(0,10))+'.</span>';}
+  function csvCol(t){var rows=[],f='',inq=false,row=[];for(var i=0;i<t.length;i++){var c=t[i];if(inq){if(c==='"'){if(t[i+1]==='"'){f+='"';i++;}else inq=false;}else f+=c;}else if(c==='"')inq=true;else if(c===','){row.push(f);f='';}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f='';}else f+=c;}if(f!==''||row.length){row.push(f);rows.push(row);}return rows.map(function(r){return r[0]||'';}).join('');}
+  function loadRemote(){
+    if(typeof DATA_URL==='undefined'||!DATA_URL||!window.fetch)return;
+    fetch(DATA_URL+(DATA_URL.indexOf('?')>=0?'&':'?')+'t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
+      var o=JSON.parse(csvCol(t));
+      if(o&&Array.isArray(o.emps)&&Array.isArray(o.leaves)){state=o;SNAP=o;document.body.className='view';setCap();render();renderRoster();}
+    }).catch(function(){});
+  }
+  setCap();loadRemote();setInterval(loadRemote,300000);
+})();
+</script>
+</body>
+</html>
